@@ -20,7 +20,7 @@ import { cn } from '@/lib/utils';
 
 export function HabitTick({ label, xp }: { label: string; xp: number }) {
   return (
-    <div className="flex items-center gap-3 rounded-xl bg-white px-3.5 py-3 shadow-[0_0.5rem_1.5rem_rgba(0,0,0,0.10)]">
+    <div className="flex items-center gap-3 rounded-xl bg-white px-3.5 py-3 shadow-[0_0.5rem_1.5rem_rgba(9,60,48,0.14)]">
       <div className="flex-1">
         <p className="text-sm font-semibold text-ink">{label}</p>
         <p className="text-xs font-medium text-mint-600">+{xp} XP</p>
@@ -42,7 +42,7 @@ export function HabitTick({ label, xp }: { label: string; xp: number }) {
 
 export function StreakPill({ days }: { days: number }) {
   return (
-    <div className="inline-flex w-fit rounded-full bg-white px-4 py-2 shadow-[0_0.5rem_1.5rem_rgba(0,0,0,0.10)]">
+    <div className="inline-flex w-fit rounded-full bg-white px-4 py-2 shadow-[0_0.5rem_1.5rem_rgba(9,60,48,0.14)]">
       <p className="text-sm font-semibold text-ink">
         {days} day streak
       </p>

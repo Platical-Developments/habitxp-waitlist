@@ -65,6 +65,28 @@ const FORM_HTML = `
         <p>Check your email and click the link to confirm your place on the waitlist.</p>
       </div>
     </div>
+
+    <!--
+      Shown only when the embed cannot be reached. Not one of MailerLite's
+      classes and never touched by its script, which does not know this element
+      exists — so it cannot be swapped, hidden or renamed from the outside the
+      way row-form and row-success are.
+
+      Deliberately worded for both readings. The page cannot tell a submission
+      that failed from one that quietly succeeded, and asserting either would be
+      a guess. What it can do is name the likely cause and offer a route that
+      does not depend on the thing that just did not answer.
+    -->
+    <div class="ml-form-fallback" role="alert" tabindex="-1" hidden>
+      <h4>Not sure that went through</h4>
+      <p>
+        The signup form did not answer &mdash; an ad blocker or a patchy connection
+        is the usual reason. If no confirmation email arrives in the next few
+        minutes, write to
+        <a href="mailto:habitxp.information@gmail.com?subject=Waitlist">habitxp.information@gmail.com</a>
+        and you will be added by hand.
+      </p>
+    </div>
   </div>
 </div>
 `;
@@ -72,10 +94,20 @@ const FORM_HTML = `
 declare global {
   interface Window {
     ml_webform_success_44831312?: () => void;
-    ml_jQuery?: unknown;
-    jQuery?: unknown;
   }
 }
+
+/**
+ * How long a submission may hang before the page stops waiting for it.
+ *
+ * Long enough that a slow phone on bad signal still lands inside it, short
+ * enough that nobody stares at a spinner wondering whether to hit the button a
+ * second time. The failure this catches is the quiet one: MailerLite's script
+ * loaded, took the submission, and then never called back — a dropped request
+ * mid-flight, an endpoint that answered with something the bundle could not
+ * parse. Nothing throws, so nothing else in this file would ever notice.
+ */
+const SUBMIT_TIMEOUT_MS = 12_000;
 
 export function WaitlistForm() {
   const mounted = useRef(false);
@@ -83,30 +115,100 @@ export function WaitlistForm() {
   useEffect(() => {
     // React 19 runs effects twice in development. Loading the vendor script
     // twice registers its handlers twice, which submits the form twice.
+    //
+    // Note there is deliberately no cleanup returned below. The guard above
+    // makes this body run exactly once for the life of the page, so a cleanup
+    // that removed the submit listener would run between the two development
+    // invocations and leave the second pass with a dead form.
     if (mounted.current) return;
     mounted.current = true;
 
-    window.ml_webform_success_44831312 = () => {
-      const $ = (window.ml_jQuery || window.jQuery) as
-        | ((s: string) => { show(): void; hide(): void; get(i: number): HTMLElement | undefined })
-        | undefined;
-      if (!$) return;
+    const root = document.querySelector('.ml-subscribe-form-44831312');
+    const find = (selector: string) => root?.querySelector<HTMLElement>(selector) ?? null;
 
-      $('.ml-subscribe-form-44831312 .row-success').show();
-      $('.ml-subscribe-form-44831312 .row-form').hide();
+    /**
+     * Three outcomes race here — success, a script that never arrived, and a
+     * submission that hangs — and whichever lands first silences the others.
+     * Without this the timeout would still fire twelve seconds after a
+     * confirmation the subscriber is already reading.
+     */
+    let settled = false;
+    let timer: ReturnType<typeof setTimeout> | undefined;
 
-      /* The element that had focus — the submit button — is inside the form that
-         just became display:none, so focus collapses to the top of the document
-         and a keyboard or screen-reader user is returned to the page header with
-         no indication anything worked. Moving the caret into the message means
-         the next Tab continues from where they actually are. */
-      $('.ml-subscribe-form-44831312 .row-success').get(0)?.focus();
+    const succeed = () => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+
+      const form = find('.row-form');
+      const success = find('.row-success');
+
+      /* Plain DOM rather than jQuery, and that is the actual repair here. This
+         callback used to open with `if (!$) return`, so any circumstance that
+         left MailerLite's bundled jQuery undefined — a partial load, a blocker
+         that catches one request and not its sibling — swallowed the
+         confirmation entirely. The address was subscribed and the page said
+         nothing, which is the single outcome most likely to make somebody
+         submit again or conclude the thing is broken and leave. */
+      if (form) form.style.display = 'none';
+      if (success) {
+        success.style.display = '';
+        /* The element that had focus — the submit button — is inside the form
+           that just became display:none, so focus collapses to the top of the
+           document and a keyboard or screen-reader user is returned to the page
+           header with no indication anything worked. Moving the caret into the
+           message means the next Tab continues from where they actually are. */
+        success.focus();
+      }
     };
+
+    const strand = () => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      const fallback = find('.ml-form-fallback');
+      if (fallback) {
+        fallback.removeAttribute('hidden');
+        // role="alert" announces the text, but only moving focus puts a
+        // keyboard user next to the mailto link that is the whole point of it.
+        fallback.focus();
+      }
+    };
+
+    window.ml_webform_success_44831312 = succeed;
+
+    /**
+     * Whether the vendor bundle failed outright. Recorded rather than acted on:
+     * a page that greets somebody with a warning before they have typed
+     * anything reads as broken, so this stays silent until the moment it
+     * actually costs them something, which is the submit.
+     */
+    let scriptFailed = false;
 
     const s = document.createElement('script');
     s.src = 'https://groot.mailerlite.com/js/w/webforms.min.js?v83147fa8ce2d95cb73ece7f28b469519';
     s.async = true;
+    s.onerror = () => {
+      scriptFailed = true;
+    };
     document.body.appendChild(s);
+
+    find('.ml-block-form')?.addEventListener('submit', (event) => {
+      /* Nothing is going to intercept this one. The form carries a real action
+         and target="_blank" as MailerLite ships it, so letting it through opens
+         a new tab onto a JSONP endpoint — a response that is JavaScript, not a
+         page, and renders as either raw text or a download. Whatever happened
+         to the address, that is the last thing the person sees. */
+      if (scriptFailed) {
+        event.preventDefault();
+        strand();
+        return;
+      }
+
+      /* The script is present and has taken the submission. From here the only
+         evidence of failure is silence, so time it. */
+      timer = setTimeout(strand, SUBMIT_TIMEOUT_MS);
+    });
 
     /* MailerLite's own impression ping, fire-and-forget by design. Left
        unhandled, a rejection prints an uncaught error to the console — and

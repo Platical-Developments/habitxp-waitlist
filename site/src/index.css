@@ -311,6 +311,63 @@
   }
 }
 
+/*
+  The "did that go through?" state.
+
+  Deliberately neither of the two obvious colours. Mint is the success fill and
+  would say the opposite of what this element means. The urgent red belongs to a
+  field somebody can fix by retyping, and there is nothing here to retype — the
+  form did its part, something downstream of it did not answer. A hairline box
+  on paper reads as information rather than as either.
+
+  It borrows the success animation for the same reason that one exists: a
+  transition cannot run from `display: none`, so the reveal has to be an
+  animation or it would depend on a class being added from JavaScript that has
+  already demonstrated it might not run.
+*/
+.ml-form-fallback {
+  max-width: 27rem;
+  margin: 0.85rem 0 0;
+  padding: 1.15rem 1.25rem;
+  border: 1px solid var(--color-hairline);
+  border-radius: 0.75rem;
+  background: #fff;
+  transform-origin: top center;
+  animation: ml-materialise 340ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* The `hidden` attribute only carries `display: none` from the UA stylesheet,
+   which any author rule setting `display` would outrank. Nothing above sets one
+   today, but this makes the element's default state a property of the file
+   rather than of what happens to be absent from it. */
+.ml-form-fallback[hidden] {
+  display: none;
+}
+
+.ml-form-fallback h4 {
+  margin: 0 0 0.35rem;
+  font-size: 1.05rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--color-ink);
+}
+
+.ml-form-fallback p {
+  margin: 0;
+  font-size: 0.9375rem;
+  line-height: 1.55;
+  color: var(--color-muted);
+}
+
+/* The mailto is the only reason this box exists, so it is weighted to be found
+   rather than styled to match the sentence around it. */
+.ml-form-fallback a {
+  color: var(--color-ink);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+
 .ml-sr-only {
   position: absolute;
   width: 1px;
@@ -337,8 +394,11 @@
   }
 
   /* The confirmation keeps a plain opacity fade. Nothing crosses the screen,
-     but the moment still reads as an arrival rather than a jump cut. */
-  .row-success {
+     but the moment still reads as an arrival rather than a jump cut. The
+     fallback box is the same case: it appears where nothing was, so it needs
+     *some* onset or it reads as a rendering fault rather than a message. */
+  .row-success,
+  .ml-form-fallback {
     animation: ml-fade-in 200ms ease-out both !important;
   }
 }

@@ -138,7 +138,7 @@ export function MarqueeHero({
                 aria-hidden="true"
                 loading={i < 4 ? 'eager' : 'lazy'}
                 decoding="async"
-                className="h-full w-auto rounded-2xl shadow-[0_1rem_2rem_rgba(0,0,0,0.10)]"
+                className="h-full w-auto rounded-2xl shadow-[0_1rem_2rem_rgba(9,60,48,0.14)]"
               />
             </div>
           ))}

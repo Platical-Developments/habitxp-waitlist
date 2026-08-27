@@ -1,4 +1,5 @@
 import type React from 'react';
+import { useEffect } from 'react';
 
 import { HabitTick, StreakPill, XpRing } from '@/components/ui/chips';
 import { MarqueeHero } from '@/components/ui/marquee-hero';
@@ -47,13 +48,75 @@ function SectionHeading({ children }: { children: React.ReactNode }) {
   );
 }
 
+/**
+ * Put the caret in the email field when somebody asks to join.
+ *
+ * Every call to action on this page is an anchor to `#waitlist`, which scrolls
+ * the section into view and stops there. For a mouse user that is nearly
+ * enough — the field is visible and one click away. For anybody driving the
+ * page from a keyboard it is not: a fragment link moves the scroll position but
+ * does not move focus into a form control, so the reward for pressing "Join the
+ * waitlist" was to arrive at the right part of the page and then have to tab
+ * through to the field anyway. The button asked a question and did not open
+ * anywhere to answer it.
+ *
+ * Three things this has to survive:
+ *
+ *   - The field does not exist yet on the tick the hash changes. `WaitlistForm`
+ *     injects its markup from an effect, hence the frame's grace.
+ *   - `hashchange` does not fire when the hash is already `#waitlist`, so a
+ *     second press of the same button would otherwise do nothing at all. The
+ *     click listener covers that case; the hash listener covers arriving from
+ *     outside.
+ *   - `preventScroll` matters. Focusing an element normally scrolls it to the
+ *     top of the viewport, which would fight the browser's own smooth scroll to
+ *     the section and land the form under the fixed nav.
+ */
+function useWaitlistFocus() {
+  useEffect(() => {
+    const focusField = () => {
+      requestAnimationFrame(() => {
+        const field = document.getElementById('ml-email');
+        if (field instanceof HTMLInputElement) field.focus({ preventScroll: true });
+      });
+    };
+
+    const onHashChange = () => {
+      if (window.location.hash === '#waitlist') focusField();
+    };
+
+    const onClick = (event: MouseEvent) => {
+      const target = event.target as Element | null;
+      if (target?.closest?.('a[href="#waitlist"]')) focusField();
+    };
+
+    window.addEventListener('hashchange', onHashChange);
+    document.addEventListener('click', onClick);
+    onHashChange();
+
+    return () => {
+      window.removeEventListener('hashchange', onHashChange);
+      document.removeEventListener('click', onClick);
+    };
+  }, []);
+}
+
 export default function App() {
+  useWaitlistFocus();
+
   return (
     <>
       {/*
         Bevel's floating pill nav. Genuinely translucent, because page content
         scrolls underneath it — which is the only condition under which a
         backdrop blur is a material rather than decoration.
+
+        The one shadow on this page still cast in neutral black, and
+        deliberately so. Every other shadow is now tinted toward the mint it
+        sits on, because a grey shadow on a coloured ground reads as dirt rather
+        than as depth. This one has no single ground to tint toward: paper,
+        surface and mint sections all pass beneath it as the page scrolls, and a
+        mint-tinted shadow would be wrong for two of the three.
       */}
       <header className="fixed inset-x-0 top-4 z-50 flex justify-center px-4">
         <nav className="flex items-center gap-3 rounded-full border border-white/60 bg-white/70 py-2 pr-2 pl-4 shadow-[0_0.5rem_1.5rem_rgba(0,0,0,0.08)] backdrop-blur-xl">
@@ -71,7 +134,19 @@ export default function App() {
       <main>
         <MarqueeHero
           tagline={IS_LIVE ? 'Free on the App Store' : 'Coming to iPhone'}
-          title="Habits that only ever add up."
+          /*
+            "Habits that only ever add up" was a claim about the product.
+            This is a claim about the reader, and it names the exact thing every
+            competing app does to them — which is the argument the whole page
+            then goes on to make, so the headline may as well make it first.
+
+            Left deliberately out of step with the <title> and og:title in
+            index.html, which still carry the older line. Those are the shared
+            and indexed strings; a headline is free to be sharper than a page
+            title, and rewriting what has already been crawled and posted is a
+            separate decision from rewriting what a visitor reads.
+          */
+          title="Your streak breaks. Your character does not."
           description="Tick a habit, earn XP, and grow a character who reflects the work. Miss a day and you lose the streak number. Nothing else."
           images={PANELS}
           actions={
@@ -97,6 +172,28 @@ export default function App() {
               Tuesday, the number goes back to zero, and you never open it again. The app
               was not built to survive your bad week.
             </p>
+
+            {/*
+              The second ask, and the only other one on the page.
+
+              It sits here rather than anywhere else because this paragraph is
+              where agreement peaks — somebody has just read their own last four
+              apps described back to them, and that is the moment they are most
+              willing to act. The single ask lived at the very bottom, past three
+              full sections, so the reader most persuaded by this paragraph had
+              the furthest still to travel before they could do anything about
+              it.
+
+              A link, emphatically not a second <WaitlistForm />. The class
+              ml-subscribe-form-44831312 is looked up with querySelector and
+              bound by MailerLite's script, both of which assume exactly one
+              form on the page; a second instance would quietly break the first.
+              Anchoring here is also what `useWaitlistFocus` exists to make
+              worth pressing.
+            */}
+            <div className="mt-8 flex justify-center">
+              <PrimaryButton href={primaryCta.href}>{primaryCta.label}</PrimaryButton>
+            </div>
           </Reveal>
         </section>
 
@@ -180,7 +277,7 @@ export default function App() {
                 alt="The HabitXP Stats screen, showing 20 of 300 XP, a one-day streak, 100% done today and Bud at level 6."
                 tone="bg-gradient-to-b from-[#FFF3D6] to-mint-50"
                 chip={
-                  <div className="rounded-2xl bg-white p-3 shadow-[0_0.75rem_2rem_rgba(0,0,0,0.14)]">
+                  <div className="rounded-2xl bg-white p-3 shadow-[0_0.75rem_2rem_rgba(9,60,48,0.18)]">
                     <XpRing value={20} total={300} label="of 300 XP" />
                   </div>
                 }

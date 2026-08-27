@@ -43,6 +43,47 @@
     />
   </head>
   <body>
+    <!--
+      With scripting off there is no React, so #root below stays empty and the
+      page is blank — the whole site, not merely the signup form. A visitor in
+      that state currently learns nothing about the product and has no way to
+      join, which is a worse outcome than any of the form's own failure modes.
+
+      Styled inline rather than from index.css. In the built output the
+      stylesheet is a <link> in the head and would apply, but in development it
+      is injected by the very JavaScript that is not running here, so relying on
+      it would leave this unstyled in precisely the case it exists to cover.
+    -->
+    <noscript>
+      <div
+        style="
+          max-width: 34rem;
+          margin: 0 auto;
+          padding: 3rem 1.5rem;
+          font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+          color: #000;
+          line-height: 1.55;
+        ">
+        <h1 style="margin: 0 0 0.75rem; font-size: 1.75rem; letter-spacing: -0.02em">HabitXP</h1>
+        <p style="margin: 0 0 1rem; font-size: 1.0625rem">
+          Tick a habit, earn XP, and grow a character who reflects the work. Miss a day and
+          you lose the streak number, nothing else. No account, no ads, on iPhone.
+        </p>
+        <div style="padding: 1.15rem 1.25rem; border-radius: 0.75rem; background: #9effe0">
+          <p style="margin: 0 0 0.35rem; font-weight: 700">This page needs JavaScript</p>
+          <!-- #0a4c3c is the project's --color-mint-800, measured at 8.44:1 on
+               this fill. Hardcoded because custom properties live in index.css,
+               which is the stylesheet this block cannot count on. -->
+          <p style="margin: 0; font-size: 0.9375rem; color: #0a4c3c">
+            To join the waitlist without it, write to
+            <a href="mailto:habitxp.information@gmail.com?subject=Waitlist" style="color: #000"
+              >habitxp.information@gmail.com</a
+            >
+            and you will be added by hand.
+          </p>
+        </div>
+      </div>
+    </noscript>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

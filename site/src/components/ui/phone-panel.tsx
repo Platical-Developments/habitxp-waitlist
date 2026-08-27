@@ -54,7 +54,7 @@ export function PhonePanel({
           decoding="async"
           width={640}
           height={1066}
-          className="mx-auto block w-[72%] max-w-[15rem] translate-y-2 rounded-[1.25rem] shadow-[0_1.5rem_3rem_rgba(0,0,0,0.18)]"
+          className="mx-auto block w-[72%] max-w-[15rem] translate-y-2 rounded-[1.25rem] shadow-[0_1.5rem_3rem_rgba(9,60,48,0.24)]"
         />
         {chip ? (
           <div className={cn('absolute', chipClassName)}>{chip}</div>

@@ -276,12 +276,19 @@
   subscriber would be told nothing at all.
 */
 .row-success {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
   max-width: 27rem;
   padding: 1.15rem 1.25rem;
   border-radius: 0.75rem;
   background: var(--color-mint-300);
   transform-origin: top center;
   animation: ml-materialise 340ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.ml-form-successMascot {
+  flex-shrink: 0;
 }
 
 .row-success h4 {

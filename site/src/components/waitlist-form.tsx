@@ -20,6 +20,13 @@ import { useEffect, useRef } from 'react';
  * These four class names are load-bearing and break *silently* if renamed:
  *   ml-subscribe-form-44831312, row-form, row-success, ml-block-form
  *
+ * The mascot inside `.row-success` is Bud — the app's default character
+ * (`DEFAULT_CHARACTER` in HabitXP's `src/character/options.ts`), hand-flattened
+ * from `src/character/Mascot.tsx` into static markup at the "cheer" pose,
+ * level 1 (no earned gear). It has to be raw SVG rather than an imported React
+ * component for the same reason the rest of this block is raw HTML: it lives
+ * inside the subtree MailerLite owns, not one React ever re-renders.
+ *
  * The double opt-in is the UK GDPR consent record, so it stays. So does the
  * promise line: MailerLite's confirmation email is a locked default that sets no
  * expectation about frequency, so the promise has to be made here, at the moment
@@ -60,6 +67,34 @@ const FORM_HTML = `
     </div>
 
     <div class="ml-form-successBody row-success" style="display:none" role="status" tabindex="-1">
+      <svg class="ml-form-successMascot" viewBox="-8 -14 116 139" width="56" height="67" aria-hidden="true" focusable="false">
+        <rect x="38" y="98" width="9" height="14" rx="4.5" fill="#DDB295"/>
+        <rect x="53" y="98" width="9" height="14" rx="4.5" fill="#DDB295"/>
+        <rect x="35" y="107" width="14" height="7" rx="3.5" fill="#2F5691"/>
+        <rect x="51" y="107" width="14" height="7" rx="3.5" fill="#2F5691"/>
+        <rect x="31" y="66" width="38" height="38" rx="14" fill="#3E6FB8"/>
+        <g transform="rotate(-38 33 76)">
+          <rect x="26" y="72" width="9" height="22" rx="4.5" fill="#3E6FB8"/>
+          <circle cx="30.5" cy="94" r="5" fill="#F2D0B5"/>
+        </g>
+        <g transform="rotate(38 67 76)">
+          <rect x="65" y="72" width="9" height="22" rx="4.5" fill="#3E6FB8"/>
+          <circle cx="69.5" cy="94" r="5" fill="#F2D0B5"/>
+        </g>
+        <rect x="44" y="62" width="12" height="10" rx="5" fill="#DDB295"/>
+        <circle cx="50" cy="44" r="25" fill="#F2D0B5"/>
+        <circle cx="25" cy="47" r="5" fill="#DDB295"/>
+        <circle cx="75" cy="47" r="5" fill="#DDB295"/>
+        <ellipse cx="33" cy="53" rx="5" ry="3.2" fill="#DDB295" opacity="0.55"/>
+        <ellipse cx="67" cy="53" rx="5" ry="3.2" fill="#DDB295" opacity="0.55"/>
+        <g stroke="#241F3A" stroke-width="3" stroke-linecap="round" fill="none">
+          <path d="M35 47 Q40 41 45 47"/>
+          <path d="M55 47 Q60 41 65 47"/>
+        </g>
+        <path d="M42 55 Q50 63 58 55 Q50 59 42 55 Z" fill="#241F3A"/>
+        <path d="M25 44 A25 25 0 0 1 75 44 Q68 32 50 35 Q34 32 25 44 Z" fill="#2A2440"/>
+        <path d="M40 67 L50 78 L60 67 Z" fill="#9EFFE0"/>
+      </svg>
       <div class="ml-form-successContent">
         <h4>Almost there</h4>
         <p>Check your email and click the link to confirm your place on the waitlist.</p>
